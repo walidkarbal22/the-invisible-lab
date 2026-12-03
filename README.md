@@ -21,7 +21,7 @@ PYTHONPATH=src python scripts/run_benchmark.py
 ```
 
 ## Results
-Measured with seed 42 and 200 bootstrap resamples. Rollout error is normalized RMSE on held-out initial conditions.
+Measured with seed 42, 200 bootstrap resamples, six training trajectories and two held-out initial conditions per system. Sampling intervals are 0.02 (damped oscillator), 0.01 (Lotka-Volterra, Duffing), 0.002 (Lorenz) and 0.05 (SIR). Coefficient error is the Frobenius norm of the difference between discovered and true coefficient matrices divided by the Frobenius norm of the true matrix. Rollout error is normalized RMSE on the held-out initial conditions. Stability columns give the mean bootstrap selection frequency over true terms and over false terms.
 
 | system | noise | support_f1 | coef_error | rollout_nrmse | stability_true_terms | stability_false_terms |
 |---|---|---|---|---|---|---|
@@ -49,8 +49,14 @@ Measured with seed 42 and 200 bootstrap resamples. Rollout error is normalized R
 ## Findings
 - The damped oscillator, Lotka-Volterra and Duffing systems are recovered exactly in support at every tested noise level.
 - Lorenz is recovered at 0 and 1 percent noise and degrades at 5 and 10 percent.
-- SIR is not recovered. Conservation of the total population makes the library collinear. See `docs/methodology.md`.
-- Stability scores separate true from false terms on the well-recovered systems, but they are selection frequencies and not calibrated probabilities.
+- SIR is not recovered. The three-state formulation is collinear because S + I + R is conserved. This is reported as an identifiability limitation, not as a successful recovery. See `docs/methodology.md`.
+- Stability scores separate true from false terms on the well-recovered systems. They are selection frequencies from six training trajectories and should be read as preliminary empirical stability. They are not calibrated probabilities that a term is correct.
+- All results are conditional on the stated systems, noise model, library and parameters. They are an initial controlled evaluation and do not show robustness on arbitrary systems.
+
+## Planned work
+- Conservation-aware two-state SIR formulation compared against the three-state benchmark.
+- Lorenz sensitivity study over differentiation window, threshold and exact derivative error.
+- More initial conditions and independent random seeds for the stability analysis.
 
 ## Limitations
 See `docs/methodology.md`.
