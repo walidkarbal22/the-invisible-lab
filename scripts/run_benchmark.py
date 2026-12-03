@@ -16,17 +16,8 @@ from the_invisible.metrics import (
     stability_scores,
 )
 from the_invisible.reliability import BootstrapConfig, BootstrapStabilityEngine
+from the_invisible.experiments.runner import SETUP
 from the_invisible.systems import get_system
-
-SETUP = {
-    # name: (t_end, dt, train initial conditions, test initial conditions)
-    "damped_oscillator": (20.0, 0.02, [(1, 0), (0.5, 1), (-1, 0.5), (0.8, -0.8), (1.5, 0.2), (-0.5, -1)], [(0.9, 0.3), (-0.7, 0.6)]),
-    "lotka_volterra": (20.0, 0.01, [(1.5, 1), (2, 1.2), (1, 0.5), (3, 1), (1.2, 2), (2.5, 0.8)], [(1.8, 1.1), (2.2, 0.9)]),
-    "duffing": (20.0, 0.01, [(0.8, 0), (-0.8, 0.2), (1.2, 0), (0.3, 0.5), (-1.5, 0), (0.1, -0.4)], [(1.0, 0.1), (-0.5, 0.3)]),
-    "lorenz": (4.0, 0.002, [(1, 1, 1), (-5, -6, 20), (8, 3, 25), (-2, 4, 15), (5, -8, 30), (0, 2, 10)], [(3, -4, 22), (-6, 5, 28)]),
-    "sir": (40.0, 0.05, [(0.99, 0.01, 0), (0.95, 0.05, 0), (0.9, 0.1, 0), (0.8, 0.15, 0.05), (0.97, 0.02, 0.01), (0.85, 0.05, 0.1)], [(0.92, 0.06, 0.02), (0.98, 0.02, 0)]),
-}
-
 
 def run(noise_levels, n_boot, seed, threshold, window):
     rows = []
