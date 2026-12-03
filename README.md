@@ -10,6 +10,8 @@ The CORE release implements sparse identification of nonlinear dynamics (SINDy) 
 - `src/the_invisible/discovery`: polynomial library, Savitzky-Golay differentiation, STLSQ
 - `src/the_invisible/reliability`: trajectory bootstrap with moving-block fallback
 - `src/the_invisible/metrics`: support F1, coefficient error, rollout error, stability
+- `src/the_invisible/experiments`: single-experiment runner shared by the benchmark and the app
+- `app/`: THE INVISIBLE STUDIO, an interactive Streamlit application
 - `scripts/run_benchmark.py`: full benchmark
 - `docs/`: methodology and protocol
 
@@ -19,6 +21,34 @@ pip install -e .
 pytest
 PYTHONPATH=src python scripts/run_benchmark.py
 ```
+
+## THE INVISIBLE STUDIO
+
+An interactive experiment environment built on the CORE package. A user chooses a synthetic system, the measurement noise, the Savitzky-Golay window, the STLSQ threshold, the number of bootstrap resamples and the seed, then runs one experiment. Results are computed live by the same code as the benchmark script. Nothing in the interface is simulated for display.
+
+```
+pip install -e ".[app]"
+streamlit run app/streamlit_app.py
+```
+
+| Tab | Content |
+|---|---|
+| Overview | Status derived from support F1, key metrics, run provenance, JSON export |
+| Data | Clean and noisy training trajectories, realized noise level |
+| Discovery | Ground-truth and discovered equations, coefficient table |
+| Reliability | Bootstrap selection-frequency heatmap, 95 percent bootstrap intervals |
+| Rollout | Held-out trajectories: true versus discovered model |
+| Benchmark | Stored benchmark results read from `experiments/results/benchmark.csv` |
+| Limitations | Identifiability, noise sensitivity, scope |
+
+The status label is descriptive: support F1 of 1.0 is exact support recovery, 0.5 to below 1.0 is partial recovery, below 0.5 is failed recovery. Selection frequencies are empirical stability under resampling and are not calibrated probabilities. The training and held-out initial conditions, the polynomial library and the optimizer are fixed so that interactive runs stay comparable with the stored benchmark; `tests/test_runner.py` checks that the runner reproduces a stored benchmark row.
+
+![Overview, Lotka-Volterra at 5 percent noise](docs/images/01_overview.svg)
+![Discovered versus true equations](docs/images/03_discovery.svg)
+![Bootstrap selection frequency, Lotka-Volterra](docs/images/04_reliability.svg)
+![Held-out rollout](docs/images/05_rollout.svg)
+![Lorenz at 5 percent noise: recovery failed, reported as such](docs/images/08_lorenz_overview.svg)
+![Bootstrap selection frequency, Lorenz at 5 percent noise](docs/images/09_lorenz_reliability.svg)
 
 ## Results
 Measured with seed 42, 200 bootstrap resamples, six training trajectories and two held-out initial conditions per system. Sampling intervals are 0.02 (damped oscillator), 0.01 (Lotka-Volterra, Duffing), 0.002 (Lorenz) and 0.05 (SIR). Coefficient error is the Frobenius norm of the difference between discovered and true coefficient matrices divided by the Frobenius norm of the true matrix. Rollout error is normalized RMSE on the held-out initial conditions. Stability columns give the mean bootstrap selection frequency over true terms and over false terms.
