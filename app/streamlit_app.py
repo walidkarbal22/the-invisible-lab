@@ -379,4 +379,4 @@ and uniform sampling. Performance on real data has not been established, and rec
 **Fixed protocol.** The app exposes noise, window, threshold, resamples and seed. Training and held-out initial conditions,
 the polynomial library and the optimizer are fixed to keep results comparable with the stored benchmark.
         """
-  )
+    )
